@@ -14,6 +14,8 @@
 
 from dataclasses import dataclass
 
+from pathlib import Path
+
 from PySide6.QtCore import QRunnable, QThreadPool, QObject, Signal, Slot
 from PySide6.QtWidgets import (
     QFileDialog,
@@ -30,6 +32,15 @@ from PySide6.QtWidgets import (
 
 
 from txtscn.interfaces import ITextScanningService
+
+
+@dataclass
+class TextEditFileInfo:
+    """Represents information about a file."""
+
+    file_path_name: str
+    start_line: int
+    end_line: int
 
 
 class WorkerSignals(QObject):
@@ -127,18 +138,23 @@ class CustomTextEdit(QTextEdit):
         print(
             f"{type(self.main_window)=}"
         )  # type(self.main_window)=<class 'txtscn.main_window.MainWindow'>
-        self.main_window.file_content_text_edit.append(f"Line index: {line_index}")
-        # TODO: Open the file and display its content in the log output text
+
+        file_info = None
+        for info in self.main_window._file_info_list:
+            if info.start_line <= line_index <= info.end_line:
+                file_info = info
+                with open(file_info.file_path_name, "r") as f:
+                    lines = f.readlines()
+                    for i in range(file_info.start_line, file_info.end_line + 1):
+                        self.main_window.file_content_text_edit.append(lines[i])
+                break
+
+        if not file_info:
+            self.main_window.file_content_text_edit.append(
+                f"No file info found for line index: {line_index}"
+            )
+
         ...
-
-
-@dataclass
-class TextEditFileInfo:
-    """Represents information about a file."""
-
-    file_path: str
-    start_line: int
-    end_line: int
 
 
 class MainWindow(QMainWindow):
@@ -154,7 +170,7 @@ class MainWindow(QMainWindow):
         self.scanning_service = scanning_service
         self.thread_pool = QThreadPool()
 
-        # TODO: Map range of output line numbers to file paths
+        # Mapping Info: Source files and range of output line numbers
         self._file_info_list: list[TextEditFileInfo] = []
 
         self.setWindowTitle("Log Analyzer")
@@ -260,7 +276,10 @@ class MainWindow(QMainWindow):
         line_index = self.log_output_text_edit.textCursor().blockNumber()
         self.log_output_text_edit.append(f"{file_name} - {file_path}")
         # Store the file information with TextEdit line indices.
-        self._file_info_list.append(TextEditFileInfo(file_name, line_index, line_index))
+        file_path_name = str(Path(file_path) / file_name)
+        self._file_info_list.append(
+            TextEditFileInfo(file_path_name, line_index, line_index)
+        )
 
     def on_line_scanned(self, line_number: int, report_message: str):
         """Handles the line scanned signal.
