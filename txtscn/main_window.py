@@ -99,7 +99,7 @@ class CustomTextEdit(QTextEdit):
             "Show File Content", self.show_file_content
         )
         context_menu.addSeparator()
-        clear_action = context_menu.addAction("Clear", self.clear)
+        clear_action = context_menu.addAction("Clear", self.clear_content)
 
         # Disable if there is no text
         isNotEmpty = not self.document().isEmpty()
@@ -111,6 +111,12 @@ class CustomTextEdit(QTextEdit):
 
         # Delete the context menu after it is used
         context_menu.deleteLater()
+
+    def clear_content(self):
+        """Clears the content of the text edit."""
+        self.clear()
+        if self.main_window:
+            self.main_window.clear_file_info()
 
     def show_file_content(self):
         """Shows the content of the file in the log output text edit."""
@@ -208,6 +214,10 @@ class MainWindow(QMainWindow):
 
         self.setCentralWidget(vbox_widget)
 
+    def clear_file_info(self):
+        """Clears the stored file information."""
+        self._file_info_list.clear()
+
     def on_select_directory_button_clicked(self):
         """Handles the select directory button click event."""
         print("Select Directory button clicked!")
@@ -249,6 +259,7 @@ class MainWindow(QMainWindow):
         """
         line_index = self.log_output_text_edit.textCursor().blockNumber()
         self.log_output_text_edit.append(f"{file_name} - {file_path}")
+        # Store the file information with TextEdit line indices.
         self._file_info_list.append(TextEditFileInfo(file_name, line_index, line_index))
 
     def on_line_scanned(self, line_number: int, report_message: str):
@@ -258,7 +269,13 @@ class MainWindow(QMainWindow):
             line_number (int): The number of the scanned line.
             report_message (str): The report message for the scanned line.
         """
+        line_index = self.log_output_text_edit.textCursor().blockNumber()
         self.log_output_text_edit.append(f"{line_number}: {report_message}")
+        # Update the file information with the scanned line number.
+        # From the scanning order, we assume the last file in the list is the one being scanned.
+        file_info = self._file_info_list[-1] if self._file_info_list else None
+        if file_info:
+            file_info.end_line_index = line_index
 
     def worker_finished(self):
         """Handles the worker finished signal."""

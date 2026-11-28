@@ -12,5 +12,10 @@
 
 # TODO
 
+
+- By output pain's context menu, open the file in another window and scroll to the line.
+- By output pain's context menu, open the folder in Windows Explorer.
+
+# Done
+
 - Line number
-- By output pain's context menu, open the file in another window and scroll to the line
