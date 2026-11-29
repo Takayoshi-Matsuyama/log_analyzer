@@ -71,8 +71,8 @@ class Worker(QRunnable):
     @Slot()
     def run(self):
         """Runs the concurrent task."""
-        print("Starting concurrent task....")
-        self.signals.message_signal.emit("Starting concurrent task....")
+        # print("Starting concurrent task....")
+        # self.signals.message_signal.emit("Starting concurrent task....")
 
         if not self.directory_path:
             print("No directory selected!")
@@ -262,7 +262,7 @@ class MainWindow(QMainWindow):
         worker = Worker(self.scanning_service, directory_path)
         worker.signals.new_file_signal.connect(self.on_new_file)
         worker.signals.line_scanned_signal.connect(self.on_line_scanned)
-        worker.signals.message_signal.connect(self.log_output_text_edit.append)
+        worker.signals.message_signal.connect(self.on_message)
         worker.signals.progress_signal.connect(self.progress_bar.setValue)
         worker.signals.finished_signal.connect(self.worker_finished)
 
@@ -301,6 +301,16 @@ class MainWindow(QMainWindow):
         if file_info:
             file_info.end_line = cursor_index
             print(f"{cursor_index=} : {line_number}: {report_message}")
+
+    def on_message(self, message: str):
+        """Handles the message signal.
+
+        Args:
+            message (str): The message to be logged.
+        """
+        cursor_index = self.log_output_text_edit.textCursor().blockNumber()
+        self.log_output_text_edit.append(message)
+        print(f"{cursor_index=} : {message}")
 
     def worker_finished(self):
         """Handles the worker finished signal."""
