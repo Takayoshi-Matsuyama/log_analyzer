@@ -129,11 +129,13 @@ class TextScanningService(ITextScanningService):
                 # Scan lines
                 with open(file_path_name, "r", encoding="utf-8") as f:
                     new_file_signal.emit(filename, dir_path)
-                    for line_num, line in enumerate(f, start=1):
+                    for line_index, line in enumerate(
+                        f, start=0
+                    ):  # Zero based line index
                         report = line_scanner.scan_line(line, mode)
                         # Emit a message for the report if it is not empty
                         if report:
-                            line_scanned_signal.emit(line_num, report)
+                            line_scanned_signal.emit(line_index, report)
 
                 # Report progress
                 scanned_file_num += 1

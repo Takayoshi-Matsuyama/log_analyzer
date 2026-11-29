@@ -48,7 +48,7 @@ class WorkerSignals(QObject):
 
     # Signal to indicate that scanning a new file has started (file name, path)
     new_file_signal = Signal(str, str)
-    # Signal to indicate a line has been scanned (line number, report message)
+    # Signal to indicate a line has been scanned (zero-based line index, report message)
     line_scanned_signal = Signal(int, str)
 
     # Signal to indicate a message from the worker
@@ -246,6 +246,10 @@ class MainWindow(QMainWindow):
     def on_start_scan_button_clicked(self):
         """Handles the start scan button click event."""
         print("Start Scan button clicked!")
+
+        cursor_index = self.log_output_text_edit.textCursor().blockNumber()
+        print(f"{cursor_index=}: on_start_scan_button_clicked")
+
         directory_path = self.directory_path_line_edit.text()
         if not directory_path:
             print("No directory selected!")
@@ -272,28 +276,31 @@ class MainWindow(QMainWindow):
             file_name (str): The name of the new file.
             file_path (str): The path to the new file.
         """
-        line_index = self.log_output_text_edit.textCursor().blockNumber()
+        cursor_index = self.log_output_text_edit.textCursor().blockNumber()
         self.log_output_text_edit.append(f"{file_name} - {file_path}")
         # Store the file information with TextEdit line indices.
         file_path_name = str(Path(file_path) / file_name)
         self._file_info_list.append(
-            TextEditFileInfo(file_path_name, line_index, line_index)
+            TextEditFileInfo(file_path_name, cursor_index, cursor_index)
         )
+        print(f"{cursor_index=} : {file_path_name}")
 
-    def on_line_scanned(self, line_number: int, report_message: str):
+    def on_line_scanned(self, line_index: int, report_message: str):
         """Handles the line scanned signal.
 
         Args:
-            line_number (int): The number of the scanned line.
+            line_index (int): The zero-based index of the scanned line.
             report_message (str): The report message for the scanned line.
         """
-        line_index = self.log_output_text_edit.textCursor().blockNumber()
+        cursor_index = self.log_output_text_edit.textCursor().blockNumber()
+        line_number = line_index + 1
         self.log_output_text_edit.append(f"{line_number}: {report_message}")
         # Update the file information with the scanned line number.
         # From the scanning order, we assume the last file in the list is the one being scanned.
         file_info = self._file_info_list[-1] if self._file_info_list else None
         if file_info:
-            file_info.end_line = line_index
+            file_info.end_line = cursor_index
+            print(f"{cursor_index=} : {line_number}: {report_message}")
 
     def worker_finished(self):
         """Handles the worker finished signal."""
