@@ -266,6 +266,30 @@ class MainWindow(QMainWindow):
         worker.signals.progress_signal.connect(self.progress_bar.setValue)
         worker.signals.finished_signal.connect(self.worker_finished)
 
+        # ===== TEST =====
+        cursor_index = self.file_content_text_edit.textCursor().blockNumber()
+        print(f"{cursor_index=}: on_start_scan_button_clicked")
+
+        cursor_index = self.file_content_text_edit.textCursor().blockNumber()
+        test_message = f"{cursor_index=}: Test message 0"
+        self.file_content_text_edit.append(test_message)
+        print(test_message)
+
+        cursor_index = self.file_content_text_edit.textCursor().blockNumber()
+        test_message = f"{cursor_index=}: Test message 1"
+        self.file_content_text_edit.append(test_message)
+        print(test_message)
+
+        cursor_index = self.file_content_text_edit.textCursor().blockNumber()
+        test_message = f"{cursor_index=}: Test message 2"
+        self.file_content_text_edit.append(test_message)
+        print(test_message)
+
+        cursor_index = self.file_content_text_edit.textCursor().blockNumber()
+        test_message = f"{cursor_index=}: Test message 3"
+        self.file_content_text_edit.append(test_message)
+        print(test_message)
+
         # Start concurrent scanning.
         self.thread_pool.start(worker)
 
@@ -277,7 +301,8 @@ class MainWindow(QMainWindow):
             file_path (str): The path to the new file.
         """
         cursor_index = self.log_output_text_edit.textCursor().blockNumber()
-        self.log_output_text_edit.append(f"{file_name} - {file_path}")
+        # self.log_output_text_edit.append(f"{file_name} - {file_path}")
+
         # Store the file information with TextEdit line indices.
         file_path_name = str(Path(file_path) / file_name)
         self._file_info_list.append(
@@ -309,7 +334,7 @@ class MainWindow(QMainWindow):
             message (str): The message to be logged.
         """
         cursor_index = self.log_output_text_edit.textCursor().blockNumber()
-        self.log_output_text_edit.append(message)
+        # self.log_output_text_edit.append(message)
         print(f"{cursor_index=} : {message}")
 
     def worker_finished(self):
