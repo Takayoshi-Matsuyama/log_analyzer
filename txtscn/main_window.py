@@ -92,7 +92,7 @@ class Worker(QRunnable):
         self.signals.finished_signal.emit()
 
 
-class CustomTextEdit(QTextEdit):
+class OutputTextEdit(QTextEdit):
     """Custom QTextEdit with additional functionality."""
 
     def __init__(self, parent=None, main_window=None):
@@ -196,7 +196,7 @@ class MainWindow(QMainWindow):
         start_scan_button.clicked.connect(self.on_start_scan_button_clicked)
 
         # --- Text Edit (Log Output) ---
-        self.log_output_text_edit = CustomTextEdit(self, main_window=self)
+        self.log_output_text_edit = OutputTextEdit(self, main_window=self)
         self.log_output_text_edit.setReadOnly(True)
 
         # --- Text Edit (File Content) ---
