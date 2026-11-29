@@ -200,7 +200,7 @@ class MainWindow(QMainWindow):
         self.log_output_text_edit.setReadOnly(True)
 
         # --- Text Edit (File Content) ---
-        self.file_content_text_edit = CustomTextEdit(self, main_window=self)
+        self.file_content_text_edit = QTextEdit(self)
         self.file_content_text_edit.setReadOnly(True)
 
         # --- Progress Bar ---
