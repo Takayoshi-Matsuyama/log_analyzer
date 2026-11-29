@@ -145,8 +145,7 @@ class CustomTextEdit(QTextEdit):
                 file_info = info
                 with open(file_info.file_path_name, "r") as f:
                     lines = f.readlines()
-                    for i in range(file_info.start_line, file_info.end_line + 1):
-                        self.main_window.file_content_text_edit.append(lines[i])
+                    self.main_window.file_content_text_edit.append("".join(lines))
                 break
 
         if not file_info:
@@ -294,7 +293,7 @@ class MainWindow(QMainWindow):
         # From the scanning order, we assume the last file in the list is the one being scanned.
         file_info = self._file_info_list[-1] if self._file_info_list else None
         if file_info:
-            file_info.end_line_index = line_index
+            file_info.end_line = line_index
 
     def worker_finished(self):
         """Handles the worker finished signal."""

@@ -106,17 +106,19 @@ class TextScanningService(ITextScanningService):
 
         # Enumerate and scan files using the registered file scanner
         scanned_file_num = 0
-        for dirpath, _, filenames in os.walk(root_path):
+        for dir_path, _, filenames in os.walk(root_path):
             for filename in filenames:
                 # The full file path
-                file_path = os.path.join(dirpath, filename)
+                file_path_name = str(Path(dir_path) / filename)
                 # Filter the file
-                is_target, file_type = self._file_scanner.filter_file(file_path, mode)
+                is_target, file_type = self._file_scanner.filter_file(
+                    file_path_name, mode
+                )
 
                 # Retrieve the line scanner for the file type, if available
                 line_scanner = self._line_scanners.get(file_type)
                 if not is_target:
-                    message_signal.emit(f"File is not a target: {file_path}")
+                    message_signal.emit(f"File is not a target: {file_path_name}")
                     continue
                 if line_scanner is None:
                     message_signal.emit(
@@ -125,8 +127,8 @@ class TextScanningService(ITextScanningService):
                     continue
 
                 # Scan lines
-                with open(file_path, "r", encoding="utf-8") as f:
-                    new_file_signal.emit(filename, file_path)
+                with open(file_path_name, "r", encoding="utf-8") as f:
+                    new_file_signal.emit(filename, dir_path)
                     for line_num, line in enumerate(f, start=1):
                         report = line_scanner.scan_line(line, mode)
                         # Emit a message for the report if it is not empty
