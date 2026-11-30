@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from PySide6.QtCore import QRunnable, QThreadPool, QObject, Signal, Slot
+from PySide6.QtGui import QCursor
 from PySide6.QtWidgets import (
     QFileDialog,
     QHBoxLayout,
@@ -131,13 +132,10 @@ class OutputTextEdit(QTextEdit):
 
     def show_file_content(self):
         """Shows the content of the file in the log output text edit."""
-        cursor = self.textCursor()
-        print(f"{type(cursor)}=")  # class 'PySide6.QtGui.QTextCursor'
+
         # Get the current line index (0-based, first line is 0)
+        cursor = self.cursorForPosition(self.mapFromGlobal(QCursor.pos()))
         line_index = cursor.blockNumber()
-        print(
-            f"{type(self.main_window)=}"
-        )  # type(self.main_window)=<class 'txtscn.main_window.MainWindow'>
 
         file_info = None
         for info in self.main_window._file_info_list:
