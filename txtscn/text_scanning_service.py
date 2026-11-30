@@ -108,7 +108,7 @@ class TextScanningService(ITextScanningService):
         scanned_file_num = 0
         for dir_path, _, filenames in os.walk(root_path):
             for filename in filenames:
-                # The full file path
+                # The full file path (path and name)
                 file_path_name = str(Path(dir_path) / filename)
                 # Filter the file
                 is_target, file_type = self._file_scanner.filter_file(
@@ -128,12 +128,11 @@ class TextScanningService(ITextScanningService):
 
                 # Scan lines
                 with open(file_path_name, "r", encoding="utf-8") as f:
+                    # Notify UI with the file and path
                     new_file_signal.emit(filename, dir_path)
-                    for line_index, line in enumerate(
-                        f, start=0
-                    ):  # Zero based line index
+                    for line_index, line in enumerate(f):  # Zero based line index
                         report = line_scanner.scan_line(line, mode)
-                        # Emit a message for the report if it is not empty
+                        # Send report to UI.
                         if report:
                             line_scanned_signal.emit(line_index, report)
 

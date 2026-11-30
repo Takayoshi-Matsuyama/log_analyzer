@@ -39,8 +39,8 @@ class TextEditFileInfo:
     """Represents information about a file."""
 
     file_path_name: str
-    start_line: int
-    end_line: int
+    start_line_idx: int
+    end_line_idx: int
 
 
 class WorkerSignals(QObject):
@@ -141,7 +141,7 @@ class OutputTextEdit(QTextEdit):
 
         file_info = None
         for info in self.main_window._file_info_list:
-            if info.start_line <= line_index <= info.end_line:
+            if info.start_line_idx <= line_index <= info.end_line_idx:
                 file_info = info
                 with open(file_info.file_path_name, "r") as f:
                     lines = f.readlines()
@@ -266,30 +266,6 @@ class MainWindow(QMainWindow):
         worker.signals.progress_signal.connect(self.progress_bar.setValue)
         worker.signals.finished_signal.connect(self.worker_finished)
 
-        # ===== TEST =====
-        cursor_index = self.file_content_text_edit.textCursor().blockNumber()
-        print(f"{cursor_index=}: on_start_scan_button_clicked")
-
-        cursor_index = self.file_content_text_edit.textCursor().blockNumber()
-        test_message = f"{cursor_index=}: Test message 0"
-        self.file_content_text_edit.append(test_message)
-        print(test_message)
-
-        cursor_index = self.file_content_text_edit.textCursor().blockNumber()
-        test_message = f"{cursor_index=}: Test message 1"
-        self.file_content_text_edit.append(test_message)
-        print(test_message)
-
-        cursor_index = self.file_content_text_edit.textCursor().blockNumber()
-        test_message = f"{cursor_index=}: Test message 2"
-        self.file_content_text_edit.append(test_message)
-        print(test_message)
-
-        cursor_index = self.file_content_text_edit.textCursor().blockNumber()
-        test_message = f"{cursor_index=}: Test message 3"
-        self.file_content_text_edit.append(test_message)
-        print(test_message)
-
         # Start concurrent scanning.
         self.thread_pool.start(worker)
 
@@ -300,32 +276,37 @@ class MainWindow(QMainWindow):
             file_name (str): The name of the new file.
             file_path (str): The path to the new file.
         """
+        # Append method creates a new block, so we get the cursor index after appending.
+        self.log_output_text_edit.append(f"{file_name} - {file_path}")
         cursor_index = self.log_output_text_edit.textCursor().blockNumber()
-        # self.log_output_text_edit.append(f"{file_name} - {file_path}")
 
         # Store the file information with TextEdit line indices.
         file_path_name = str(Path(file_path) / file_name)
         self._file_info_list.append(
-            TextEditFileInfo(file_path_name, cursor_index, cursor_index)
+            TextEditFileInfo(
+                file_path_name, start_line_idx=cursor_index, end_line_idx=cursor_index
+            )
         )
         print(f"{cursor_index=} : {file_path_name}")
 
-    def on_line_scanned(self, line_index: int, report_message: str):
+    def on_line_scanned(self, src_line_idx: int, report_message: str):
         """Handles the line scanned signal.
 
         Args:
-            line_index (int): The zero-based index of the scanned line.
+            src_line_idx (int): The zero-based index of the scanned line.
             report_message (str): The report message for the scanned line.
         """
+
+        src_line_num = src_line_idx + 1
+        self.log_output_text_edit.append(f"{src_line_num}: {report_message}")
         cursor_index = self.log_output_text_edit.textCursor().blockNumber()
-        line_number = line_index + 1
-        self.log_output_text_edit.append(f"{line_number}: {report_message}")
+
         # Update the file information with the scanned line number.
         # From the scanning order, we assume the last file in the list is the one being scanned.
         file_info = self._file_info_list[-1] if self._file_info_list else None
         if file_info:
-            file_info.end_line = cursor_index
-            print(f"{cursor_index=} : {line_number}: {report_message}")
+            file_info.end_line_idx = cursor_index
+            print(f"{cursor_index=} : {src_line_num}: {report_message}")
 
     def on_message(self, message: str):
         """Handles the message signal.
@@ -333,9 +314,7 @@ class MainWindow(QMainWindow):
         Args:
             message (str): The message to be logged.
         """
-        cursor_index = self.log_output_text_edit.textCursor().blockNumber()
-        # self.log_output_text_edit.append(message)
-        print(f"{cursor_index=} : {message}")
+        self.log_output_text_edit.append(message)
 
     def worker_finished(self):
         """Handles the worker finished signal."""
