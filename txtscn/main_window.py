@@ -132,7 +132,7 @@ class OutputTextEdit(QTextEdit):
     def show_file_content(self, pos):
         """Shows the content of the file in the log output text edit."""
 
-        # Get the current line index (0-based, first line is 0)
+        # Get the current line index (0-based)
         cursor = self.cursorForPosition(pos)
         line_index = cursor.blockNumber()
 
@@ -140,6 +140,13 @@ class OutputTextEdit(QTextEdit):
         for info in self.main_window._file_info_list:
             if info.start_line_idx <= line_index <= info.end_line_idx:
                 file_info = info
+
+                # Display the file path in the file
+                self.main_window.file_content_text_edit.append("---------------")
+                self.main_window.file_content_text_edit.append(file_info.file_path_name)
+                self.main_window.file_content_text_edit.append("---------------")
+
+                # Display the file content
                 with open(file_info.file_path_name, "r") as f:
                     lines = f.readlines()
                     self.main_window.file_content_text_edit.append("".join(lines))
