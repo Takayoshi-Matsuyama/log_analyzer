@@ -31,6 +31,6 @@ class DefaultLineScanner(ILineScanner):
         upper_line = line.upper()
         if "ERROR" in upper_line or "CRITICAL" in upper_line:
             # Remove newline characters from the line and return it.
-            return line.rstrip("\r\n")
+            return line.rstrip("\r\n")  # Remove redundant line endings
         else:
             return ""

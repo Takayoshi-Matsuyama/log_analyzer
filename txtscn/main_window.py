@@ -147,17 +147,19 @@ class OutputTextEdit(QTextEdit):
                 self.main_window.file_content_text_edit.append("---------------")
 
                 # Display the file content
+                file_line_num = 0
                 with open(file_info.file_path_name, "r") as f:
-                    lines = f.readlines()
-                    self.main_window.file_content_text_edit.append("".join(lines))
+                    for line in f:
+                        file_line_num += 1
+                        self.main_window.file_content_text_edit.append(
+                            f"{file_line_num}: {line.rstrip("\r\n")}"  # Remove redundant line endings
+                        )
                 break
 
         if not file_info:
             self.main_window.file_content_text_edit.append(
                 f"No file info found for line index: {line_index}"
             )
-
-        ...
 
 
 class MainWindow(QMainWindow):
