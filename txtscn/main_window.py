@@ -170,6 +170,21 @@ class OutputTextEdit(QTextEdit):
             )
 
 
+class FileContentTextEdit(QTextEdit):
+    def __init__(self, parent=None, main_window=None):
+        super().__init__(parent)
+        self.main_window = main_window
+
+    def contextMenuEvent(self, event):
+        # Create the standard context menu
+        context_menu = self.createStandardContextMenu()
+        # Add custom actions to the context menu
+        context_menu.addSeparator()
+        context_menu.addAction("Clear", self.clear)
+        # Show the context menu at the cursor position
+        context_menu.exec_(event.globalPos())
+
+
 class MainWindow(QMainWindow):
     """Represents the main window of the application."""
 
@@ -214,7 +229,7 @@ class MainWindow(QMainWindow):
         self.log_output_text_edit.setReadOnly(True)
 
         # --- Text Edit (File Content) ---
-        self.file_content_text_edit = QTextEdit(self)
+        self.file_content_text_edit = FileContentTextEdit(self)
         self.file_content_text_edit.setReadOnly(True)
 
         # --- Progress Bar ---
