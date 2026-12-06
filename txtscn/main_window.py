@@ -18,6 +18,8 @@ from PySide6.QtCore import QRunnable, QThreadPool, QObject, Signal, Slot
 from PySide6.QtWidgets import (
     QFileDialog,
     QHBoxLayout,
+    QLabel,
+    QSpinBox,
     QLineEdit,
     QProgressBar,
     QMainWindow,
@@ -232,6 +234,19 @@ class MainWindow(QMainWindow):
         self.file_content_text_edit = FileContentTextEdit(self)
         self.file_content_text_edit.setReadOnly(True)
 
+        # --- File Extraction Settings ---
+        # preceding line num
+        preceding_line_num_label = QLabel("Preceding Line Num:", self)
+        preceding_line_num_spin_box = QSpinBox(self)
+        preceding_line_num_spin_box.setMinimum(3)
+        preceding_line_num_spin_box.setMaximum(100)
+
+        # succeeding line num
+        succeeding_line_num_label = QLabel("Succeeding Line Num:", self)
+        succeeding_line_num_spin_box = QSpinBox(self)
+        succeeding_line_num_spin_box.setMinimum(3)
+        succeeding_line_num_spin_box.setMaximum(100)
+
         # --- Progress Bar ---
         self.progress_bar = QProgressBar(self)
 
@@ -255,6 +270,15 @@ class MainWindow(QMainWindow):
         vbox_layout.addWidget(start_scan_button)
         vbox_layout.addWidget(output_hbox_widget)
         vbox_layout.addWidget(self.progress_bar)
+
+        file_extraction_hbox_layout = QHBoxLayout()
+        file_extraction_hbox_widget = QWidget()
+        file_extraction_hbox_widget.setLayout(file_extraction_hbox_layout)
+        file_extraction_hbox_layout.addWidget(preceding_line_num_label)
+        file_extraction_hbox_layout.addWidget(preceding_line_num_spin_box)
+        file_extraction_hbox_layout.addWidget(succeeding_line_num_label)
+        file_extraction_hbox_layout.addWidget(succeeding_line_num_spin_box)
+        vbox_layout.addWidget(file_extraction_hbox_widget)
 
         self.setCentralWidget(vbox_widget)
 
