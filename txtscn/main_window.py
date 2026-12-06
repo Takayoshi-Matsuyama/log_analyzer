@@ -134,12 +134,20 @@ class OutputTextEdit(QTextEdit):
 
         # Get the current line index (0-based)
         cursor = self.cursorForPosition(pos)
-        line_index = cursor.blockNumber()
+        e_line_index = cursor.blockNumber()
 
         file_info = None
         for info in self.main_window._file_info_list:
-            if info.start_e_line_idx <= line_index <= info.end_e_line_idx:
+            if info.start_e_line_idx <= e_line_index <= info.end_e_line_idx:
                 file_info = info
+
+                # Damp the current line text
+                print(f"{cursor.block().text()=}")
+                # Damp the file info
+                print(f"{file_info.file_path_name=}")
+                print(f"{file_info.start_e_line_idx=}")
+                print(f"{file_info.end_e_line_idx=}")
+                print(f"{file_info.line_dict[e_line_index]=}")
 
                 # Display the file path in the file
                 self.main_window.file_content_text_edit.append("---------------")
@@ -158,7 +166,7 @@ class OutputTextEdit(QTextEdit):
 
         if not file_info:
             self.main_window.file_content_text_edit.append(
-                f"No file info found for line index: {line_index}"
+                f"No file info found for line index: {e_line_index}"
             )
 
 
