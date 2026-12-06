@@ -12,8 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from dataclasses import dataclass
-
 from pathlib import Path
 
 from PySide6.QtCore import QRunnable, QThreadPool, QObject, Signal, Slot
@@ -34,13 +32,15 @@ from PySide6.QtWidgets import (
 from txtscn.interfaces import ITextScanningService
 
 
-@dataclass
 class TextEditFileInfo:
     """Represents information about a file."""
 
-    file_path_name: str
-    start_line_idx: int
-    end_line_idx: int
+    def __init__(self, file_path_name: str, start_line_idx: int, end_line_idx: int):
+        self.file_path_name = file_path_name
+        self.start_e_line_idx = start_line_idx
+        self.end_e_line_idx = end_line_idx
+        # Mapping from log_output_text_edit line index to the source line index
+        self.line_dict: dict[int, int] = {}
 
 
 class WorkerSignals(QObject):
@@ -138,7 +138,7 @@ class OutputTextEdit(QTextEdit):
 
         file_info = None
         for info in self.main_window._file_info_list:
-            if info.start_line_idx <= line_index <= info.end_line_idx:
+            if info.start_e_line_idx <= line_index <= info.end_e_line_idx:
                 file_info = info
 
                 # Display the file path in the file
@@ -311,7 +311,8 @@ class MainWindow(QMainWindow):
         # From the scanning order, we assume the last file in the list is the one being scanned.
         file_info = self._file_info_list[-1] if self._file_info_list else None
         if file_info:
-            file_info.end_line_idx = cursor_index
+            file_info.end_e_line_idx = cursor_index
+            file_info.line_dict[cursor_index] = src_line_idx
             print(f"{cursor_index=} : {src_line_num}: {report_message}")
 
     def on_message(self, message: str):
