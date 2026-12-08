@@ -154,19 +154,41 @@ class OutputTextEdit(QTextEdit):
                 print(f"{self.main_window.preceding_line_num_spin_box.value()=}")
                 print(f"{self.main_window.succeeding_line_num_spin_box.value()=}")
 
+                preceding_line_num = (
+                    self.main_window.preceding_line_num_spin_box.value()
+                )
+                succeeding_line_num = (
+                    self.main_window.succeeding_line_num_spin_box.value()
+                )
+                center_file_line_index = file_info.line_dict[e_line_index]
+                start_file_line_index = max(
+                    center_file_line_index - preceding_line_num, 0
+                )
+                end_file_line_index = center_file_line_index + succeeding_line_num
+
                 # Display the file path in the file
                 self.main_window.file_content_text_edit.append("---------------")
                 self.main_window.file_content_text_edit.append(file_info.file_path_name)
                 self.main_window.file_content_text_edit.append("---------------")
 
                 # Display the file content
-                file_line_num = 0
+                file_line_index = 0
+
                 with open(file_info.file_path_name, "r") as f:
                     for line in f:
-                        file_line_num += 1
-                        self.main_window.file_content_text_edit.append(
-                            f"{file_line_num}: {line.rstrip("\r\n")}"  # Remove redundant line endings
-                        )
+                        file_line_num = file_line_index + 1
+
+                        # Display only the lines within the specified range
+                        if (
+                            start_file_line_index
+                            <= file_line_index
+                            <= end_file_line_index
+                        ):
+                            self.main_window.file_content_text_edit.append(
+                                f"{file_line_num}: {line.rstrip("\r\n")}"  # Remove redundant line endings
+                            )
+
+                        file_line_index += 1
                 break
 
         if not file_info:
