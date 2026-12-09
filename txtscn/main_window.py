@@ -138,63 +138,58 @@ class OutputTextEdit(QTextEdit):
         cursor = self.cursorForPosition(pos)
         e_line_index = cursor.blockNumber()
 
-        file_info = None
-        for info in self.main_window._file_info_list:
-            if info.start_e_line_idx <= e_line_index <= info.end_e_line_idx:
-                file_info = info
+        # Find the file info corresponding to the current line index
+        file_info = next(
+            (
+                info
+                for info in self.main_window._file_info_list
+                if info.start_e_line_idx <= e_line_index <= info.end_e_line_idx
+            ),
+            None,
+        )
 
-                # Damp the current line text
-                print(f"{cursor.block().text()=}")
-                # Damp the file info
-                print(f"{file_info.file_path_name=}")
-                print(f"{file_info.start_e_line_idx=}")
-                print(f"{file_info.end_e_line_idx=}")
-                print(f"{file_info.line_dict[e_line_index]=}")
-                # Damp the SpinBox value
-                print(f"{self.main_window.preceding_line_num_spin_box.value()=}")
-                print(f"{self.main_window.succeeding_line_num_spin_box.value()=}")
-
-                preceding_line_num = (
-                    self.main_window.preceding_line_num_spin_box.value()
-                )
-                succeeding_line_num = (
-                    self.main_window.succeeding_line_num_spin_box.value()
-                )
-                center_file_line_index = file_info.line_dict[e_line_index]
-                start_file_line_index = max(
-                    center_file_line_index - preceding_line_num, 0
-                )
-                end_file_line_index = center_file_line_index + succeeding_line_num
-
-                # Display the file path in the file
-                self.main_window.file_content_text_edit.append("---------------")
-                self.main_window.file_content_text_edit.append(file_info.file_path_name)
-                self.main_window.file_content_text_edit.append("---------------")
-
-                # Display the file content
-                file_line_index = 0
-
-                with open(file_info.file_path_name, "r") as f:
-                    for line in f:
-                        file_line_num = file_line_index + 1
-
-                        # Display only the lines within the specified range
-                        if (
-                            start_file_line_index
-                            <= file_line_index
-                            <= end_file_line_index
-                        ):
-                            self.main_window.file_content_text_edit.append(
-                                f"{file_line_num}: {line.rstrip("\r\n")}"  # Remove redundant line endings
-                            )
-
-                        file_line_index += 1
-                break
-
-        if not file_info:
+        if file_info is None:
             self.main_window.file_content_text_edit.append(
                 f"No file info found for line index: {e_line_index}"
             )
+            return
+
+        # Damp the current line text
+        print(f"{cursor.block().text()=}")
+        # Damp the file info
+        print(f"{file_info.file_path_name=}")
+        print(f"{file_info.start_e_line_idx=}")
+        print(f"{file_info.end_e_line_idx=}")
+        print(f"{file_info.line_dict[e_line_index]=}")
+        # Damp the SpinBox value
+        print(f"{self.main_window.preceding_line_num_spin_box.value()=}")
+        print(f"{self.main_window.succeeding_line_num_spin_box.value()=}")
+
+        # Calculate line range of the file
+        preceding_f_line_num = self.main_window.preceding_line_num_spin_box.value()
+        succeeding_r_line_num = self.main_window.succeeding_line_num_spin_box.value()
+        center_f_line_index = file_info.line_dict[e_line_index]
+        start_file_line_index = max(center_f_line_index - preceding_f_line_num, 0)
+        end_file_line_index = center_f_line_index + succeeding_r_line_num
+
+        # Display the file path and name
+        self.main_window.file_content_text_edit.append("---------------")
+        self.main_window.file_content_text_edit.append(file_info.file_path_name)
+        self.main_window.file_content_text_edit.append("---------------")
+
+        # Display the file content
+        file_line_index = 0
+        with open(file_info.file_path_name, "r") as f:
+            for line in f:
+                file_line_num = file_line_index + 1
+
+                # Display only the lines within the specified range
+                if start_file_line_index <= file_line_index <= end_file_line_index:
+                    self.main_window.file_content_text_edit.append(
+                        f"{file_line_num}: {line.rstrip("\r\n")}"  # Remove redundant line endings
+                    )
+
+                file_line_index += 1
 
 
 class FileContentTextEdit(QTextEdit):
