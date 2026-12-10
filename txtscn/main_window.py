@@ -167,10 +167,10 @@ class OutputTextEdit(QTextEdit):
 
         # Calculate line range of the file
         preceding_f_line_num = self.main_window.preceding_line_num_spin_box.value()
-        succeeding_r_line_num = self.main_window.succeeding_line_num_spin_box.value()
+        succeeding_f_line_num = self.main_window.succeeding_line_num_spin_box.value()
         center_f_line_index = file_info.line_dict[e_line_index]
-        start_file_line_index = max(center_f_line_index - preceding_f_line_num, 0)
-        end_file_line_index = center_f_line_index + succeeding_r_line_num
+        start_f_line_index = max(center_f_line_index - preceding_f_line_num, 0)
+        end_f_line_index = center_f_line_index + succeeding_f_line_num
 
         # Display the file path and name
         self.main_window.file_content_text_edit.append("---------------")
@@ -178,18 +178,19 @@ class OutputTextEdit(QTextEdit):
         self.main_window.file_content_text_edit.append("---------------")
 
         # Display the file content
-        file_line_index = 0
+        f_line_idx = 0
         with open(file_info.file_path_name, "r") as f:
             for line in f:
-                file_line_num = file_line_index + 1
+                # File line number (1-based)
+                f_line_num = f_line_idx + 1
 
                 # Display only the lines within the specified range
-                if start_file_line_index <= file_line_index <= end_file_line_index:
+                if start_f_line_index <= f_line_idx <= end_f_line_index:
                     self.main_window.file_content_text_edit.append(
-                        f"{file_line_num}: {line.rstrip("\r\n")}"  # Remove redundant line endings
+                        f"{f_line_num}: {line.rstrip("\r\n")}"  # Remove redundant line endings
                     )
 
-                file_line_index += 1
+                f_line_idx += 1
 
 
 class FileContentTextEdit(QTextEdit):
