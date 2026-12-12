@@ -316,7 +316,9 @@ class MainWindow(QMainWindow):
         vbox_widget.setLayout(vbox_layout)
         vbox_layout.addWidget(path_hbox_widget)
         vbox_layout.addWidget(start_scan_button)
-        vbox_layout.addWidget(text_edit_splitter)
+        vbox_layout.addWidget(
+            text_edit_splitter, 1
+        )  # 1: Give the splitter a stretch factor to expand with the window.
         vbox_layout.addWidget(self.progress_bar)
 
         self.setCentralWidget(vbox_widget)
