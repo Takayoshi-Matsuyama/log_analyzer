@@ -14,7 +14,7 @@
 
 from pathlib import Path
 
-from PySide6.QtCore import QRunnable, QThreadPool, QObject, Signal, Slot
+from PySide6.QtCore import QRunnable, Qt, QThreadPool, QObject, Signal, Slot
 from PySide6.QtWidgets import (
     QFileDialog,
     QHBoxLayout,
@@ -24,6 +24,8 @@ from PySide6.QtWidgets import (
     QProgressBar,
     QMainWindow,
     QPushButton,
+    QSizePolicy,
+    QSplitter,
     QStatusBar,
     QTextEdit,
     QVBoxLayout,
@@ -301,18 +303,20 @@ class MainWindow(QMainWindow):
         file_content_vbox_layout.addWidget(file_extraction_hbox_widget)
         file_content_vbox_layout.addWidget(self.file_content_text_edit)
 
-        text_hbox_layout = QHBoxLayout()
-        text_hbox_widget = QWidget()
-        text_hbox_widget.setLayout(text_hbox_layout)
-        text_hbox_layout.addWidget(output_vbox_widget)
-        text_hbox_layout.addWidget(file_content_vbox_widget)
+        text_edit_splitter = QSplitter(Qt.Horizontal)
+        text_edit_splitter.setSizePolicy(
+            QSizePolicy.Policy.Expanding,  # Horizontal
+            QSizePolicy.Policy.Expanding,  # Vertical
+        )
+        text_edit_splitter.addWidget(output_vbox_widget)
+        text_edit_splitter.addWidget(file_content_vbox_widget)
 
         vbox_layout = QVBoxLayout()
         vbox_widget = QWidget()
         vbox_widget.setLayout(vbox_layout)
         vbox_layout.addWidget(path_hbox_widget)
         vbox_layout.addWidget(start_scan_button)
-        vbox_layout.addWidget(text_hbox_widget)
+        vbox_layout.addWidget(text_edit_splitter)
         vbox_layout.addWidget(self.progress_bar)
 
         self.setCentralWidget(vbox_widget)
