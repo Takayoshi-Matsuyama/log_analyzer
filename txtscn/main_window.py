@@ -286,10 +286,19 @@ class MainWindow(QMainWindow):
         output_vbox_layout.addWidget(log_output_label)
         output_vbox_layout.addWidget(self.log_output_text_edit)
 
+        file_extraction_hbox_layout = QHBoxLayout()
+        file_extraction_hbox_widget = QWidget()
+        file_extraction_hbox_widget.setLayout(file_extraction_hbox_layout)
+        file_extraction_hbox_layout.addWidget(preceding_line_num_label)
+        file_extraction_hbox_layout.addWidget(self.preceding_line_num_spin_box)
+        file_extraction_hbox_layout.addWidget(succeeding_line_num_label)
+        file_extraction_hbox_layout.addWidget(self.succeeding_line_num_spin_box)
+
         file_content_vbox_layout = QVBoxLayout()
         file_content_vbox_widget = QWidget()
         file_content_vbox_widget.setLayout(file_content_vbox_layout)
         file_content_vbox_layout.addWidget(file_content_label)
+        file_content_vbox_layout.addWidget(file_extraction_hbox_widget)
         file_content_vbox_layout.addWidget(self.file_content_text_edit)
 
         text_hbox_layout = QHBoxLayout()
@@ -305,15 +314,6 @@ class MainWindow(QMainWindow):
         vbox_layout.addWidget(start_scan_button)
         vbox_layout.addWidget(text_hbox_widget)
         vbox_layout.addWidget(self.progress_bar)
-
-        file_extraction_hbox_layout = QHBoxLayout()
-        file_extraction_hbox_widget = QWidget()
-        file_extraction_hbox_widget.setLayout(file_extraction_hbox_layout)
-        file_extraction_hbox_layout.addWidget(preceding_line_num_label)
-        file_extraction_hbox_layout.addWidget(self.preceding_line_num_spin_box)
-        file_extraction_hbox_layout.addWidget(succeeding_line_num_label)
-        file_extraction_hbox_layout.addWidget(self.succeeding_line_num_spin_box)
-        vbox_layout.addWidget(file_extraction_hbox_widget)
 
         self.setCentralWidget(vbox_widget)
 
