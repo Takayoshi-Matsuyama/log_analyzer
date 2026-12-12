@@ -16,6 +16,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QRunnable, Qt, QThreadPool, QObject, Signal, Slot
 from PySide6.QtWidgets import (
+    QCheckBox,
     QFileDialog,
     QHBoxLayout,
     QLabel,
@@ -245,6 +246,13 @@ class MainWindow(QMainWindow):
         select_directory_button = QPushButton("Select Directory")
         select_directory_button.clicked.connect(self.on_select_directory_button_clicked)
 
+        # --- Searching Settings ---
+        self.search_pattern_line_edit = QLineEdit(self)
+        self.search_pattern_line_edit.setPlaceholderText("Enter search pattern")
+
+        self.ignore_case_checkbox = QCheckBox("Ignore Case", self)
+        self.use_regex_checkbox = QCheckBox("Use Regex", self)
+
         # --- Button (Start Scan) ---
         start_scan_button = QPushButton("Start Scan")
         start_scan_button.clicked.connect(self.on_start_scan_button_clicked)
@@ -282,6 +290,13 @@ class MainWindow(QMainWindow):
         path_hbox_layout.addWidget(self.directory_path_line_edit)
         path_hbox_layout.addWidget(select_directory_button)
 
+        search_hbox_layout = QHBoxLayout()
+        search_hbox_widget = QWidget()
+        search_hbox_widget.setLayout(search_hbox_layout)
+        search_hbox_layout.addWidget(self.search_pattern_line_edit)
+        search_hbox_layout.addWidget(self.ignore_case_checkbox)
+        search_hbox_layout.addWidget(self.use_regex_checkbox)
+
         output_vbox_layout = QVBoxLayout()
         output_vbox_widget = QWidget()
         output_vbox_widget.setLayout(output_vbox_layout)
@@ -315,6 +330,7 @@ class MainWindow(QMainWindow):
         vbox_widget = QWidget()
         vbox_widget.setLayout(vbox_layout)
         vbox_layout.addWidget(path_hbox_widget)
+        vbox_layout.addWidget(search_hbox_widget)
         vbox_layout.addWidget(start_scan_button)
         vbox_layout.addWidget(
             text_edit_splitter, 1
