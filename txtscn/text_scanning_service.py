@@ -131,7 +131,9 @@ class TextScanningService(ITextScanningService):
                     # Notify UI with the file and path
                     new_file_signal.emit(filename, dir_path)
                     for line_index, line in enumerate(f):  # Zero based line index
-                        report = line_scanner.scan_line(line, mode)
+                        report = line_scanner.scan_line(
+                            line, mode, ignore_case=True, use_regex=False
+                        )
                         # Send report to UI.
                         if report:
                             line_scanned_signal.emit(line_index, report)

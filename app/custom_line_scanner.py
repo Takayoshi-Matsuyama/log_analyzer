@@ -18,18 +18,26 @@ from txtscn.interfaces import ILineScanner
 class CustomLineScanner(ILineScanner):
     """Represents a custom line scanner implementation."""
 
-    def scan_line(self, line: str, mode: str) -> str:
+    def scan_line(
+        self, line: str, mode: str, ignore_case: bool, use_regex: bool
+    ) -> str:
         """Scans a single line of text.
 
         Args:
             line (str): The line of text to be scanned.
-            mode (str): The analysis mode.
+            mode (str): The analysis mode. (reserved)
+            ignore_case (bool): Whether to ignore case when scanning.
+            use_regex (bool): Whether to use regular expressions for scanning.
         Returns:
             str: The report text.
         """
         # Implement the default line scanning logic here
-        upper_line = line.upper()
-        if "ERROR" in upper_line or "CRITICAL" in upper_line:
+        if ignore_case:
+            subject_line = line.upper()
+        else:
+            subject_line = line
+
+        if "ERROR" in subject_line or "CRITICAL" in subject_line:
             # Remove newline characters from the line and return it.
             return line.rstrip("\r\n")
         else:

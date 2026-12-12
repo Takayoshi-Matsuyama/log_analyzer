@@ -47,14 +47,18 @@ class ILineScanner(ABC):
     """Provides an interface for line scanning."""
 
     @abstractmethod
-    def scan_line(self, line: str, mode: str) -> str:
-        """Scans the given line and returns the report as a string.
+    def scan_line(
+        self, line: str, mode: str, ignore_case: bool, use_regex: bool
+    ) -> str:
+        """Scans a single line of text.
 
         Args:
-            line (str): The line to be scanned.
-            mode (str): The scanning mode to be used.
+            line (str): The line of text to be scanned.
+            mode (str): The analysis mode. (reserved)
+            ignore_case (bool): Whether to ignore case when scanning.
+            use_regex (bool): Whether to use regular expressions for scanning.
         Returns:
-            str: The report string.
+            str: The report text.
         """
         ...  # Should be implemented by concrete subclasses.
 
