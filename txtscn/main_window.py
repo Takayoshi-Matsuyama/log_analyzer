@@ -248,10 +248,12 @@ class MainWindow(QMainWindow):
         start_scan_button.clicked.connect(self.on_start_scan_button_clicked)
 
         # --- Text Edit (Log Output) ---
+        log_output_label = QLabel("Log Output:", self)
         self.log_output_text_edit = OutputTextEdit(self, main_window=self)
         self.log_output_text_edit.setReadOnly(True)
 
         # --- Text Edit (File Content) ---
+        file_content_label = QLabel("File Content:", self)
         self.file_content_text_edit = FileContentTextEdit(self)
         self.file_content_text_edit.setReadOnly(True)
 
@@ -278,11 +280,23 @@ class MainWindow(QMainWindow):
         path_hbox_layout.addWidget(self.directory_path_line_edit)
         path_hbox_layout.addWidget(select_directory_button)
 
+        output_vbox_layout = QVBoxLayout()
+        output_vbox_widget = QWidget()
+        output_vbox_widget.setLayout(output_vbox_layout)
+        output_vbox_layout.addWidget(log_output_label)
+        output_vbox_layout.addWidget(self.log_output_text_edit)
+
+        file_content_vbox_layout = QVBoxLayout()
+        file_content_vbox_widget = QWidget()
+        file_content_vbox_widget.setLayout(file_content_vbox_layout)
+        file_content_vbox_layout.addWidget(file_content_label)
+        file_content_vbox_layout.addWidget(self.file_content_text_edit)
+
         text_hbox_layout = QHBoxLayout()
         text_hbox_widget = QWidget()
         text_hbox_widget.setLayout(text_hbox_layout)
-        text_hbox_layout.addWidget(self.log_output_text_edit)
-        text_hbox_layout.addWidget(self.file_content_text_edit)
+        text_hbox_layout.addWidget(output_vbox_widget)
+        text_hbox_layout.addWidget(file_content_vbox_widget)
 
         vbox_layout = QVBoxLayout()
         vbox_widget = QWidget()
