@@ -12,6 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import re
+
 from txtscn.interfaces import ILineScanner
 
 
@@ -19,12 +21,13 @@ class CustomLineScanner(ILineScanner):
     """Represents a custom line scanner implementation."""
 
     def scan_line(
-        self, line: str, mode: str, ignore_case: bool, use_regex: bool
+        self, line: str, pattern: str, mode: str, ignore_case: bool, use_regex: bool
     ) -> str:
         """Scans a single line of text.
 
         Args:
             line (str): The line of text to be scanned.
+            pattern (str): The pattern to search for in the line.
             mode (str): The analysis mode. (reserved)
             ignore_case (bool): Whether to ignore case when scanning.
             use_regex (bool): Whether to use regular expressions for scanning.
@@ -37,7 +40,14 @@ class CustomLineScanner(ILineScanner):
         else:
             subject_line = line
 
-        if "ERROR" in subject_line or "CRITICAL" in subject_line:
+        if use_regex:
+            flags = re.IGNORECASE if ignore_case else 0
+            if re.search(pattern, line, flags):
+                return line.rstrip("\r\n")
+            else:
+                return ""
+
+        if pattern in subject_line:
             # Remove newline characters from the line and return it.
             return line.rstrip("\r\n")
         else:

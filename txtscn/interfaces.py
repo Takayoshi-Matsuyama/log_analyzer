@@ -48,12 +48,13 @@ class ILineScanner(ABC):
 
     @abstractmethod
     def scan_line(
-        self, line: str, mode: str, ignore_case: bool, use_regex: bool
+        self, line: str, pattern: str, mode: str, ignore_case: bool, use_regex: bool
     ) -> str:
         """Scans a single line of text.
 
         Args:
             line (str): The line of text to be scanned.
+            pattern (str): The pattern to search for in the line.
             mode (str): The analysis mode. (reserved)
             ignore_case (bool): Whether to ignore case when scanning.
             use_regex (bool): Whether to use regular expressions for scanning.
