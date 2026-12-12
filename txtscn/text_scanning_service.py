@@ -133,10 +133,10 @@ class TextScanningService(ITextScanningService):
                     for line_index, line in enumerate(f):  # Zero based line index
                         report = line_scanner.scan_line(
                             line,
-                            pattern="ERROR",
+                            pattern="ERROR|INFO",
                             mode=mode,
                             ignore_case=True,
-                            use_regex=False,
+                            use_regex=True,
                         )
                         # Send report to UI.
                         if report:

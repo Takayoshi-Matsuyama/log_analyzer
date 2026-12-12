@@ -35,20 +35,20 @@ class DefaultLineScanner(ILineScanner):
             str: The report text.
         """
         # Implement the default line scanning logic here
-        if ignore_case:
-            subject_line = line.upper()
-        else:
-            subject_line = line
-
         if use_regex:
             flags = re.IGNORECASE if ignore_case else 0
             if re.search(pattern, line, flags):
                 return line.rstrip("\r\n")
             else:
                 return ""
-
-        if pattern in subject_line:
-            # Remove newline characters from the line and return it.
-            return line.rstrip("\r\n")
         else:
-            return ""
+            if ignore_case:
+                subject_line = line.upper()
+            else:
+                subject_line = line
+
+            if pattern in subject_line:
+                # Remove newline characters from the line and return it.
+                return line.rstrip("\r\n")
+            else:
+                return ""
