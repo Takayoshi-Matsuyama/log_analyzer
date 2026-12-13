@@ -245,7 +245,7 @@ class MainWindow(QMainWindow):
         # Mapping Info: Source files and range of output line numbers
         self._file_info_list: list[TextEditFileInfo] = []
 
-        self.setWindowTitle("Log Analyzer")
+        self.setWindowTitle("Text Scanner")
         self.resize(800, 600)
 
         # --- Status Bar ---
@@ -276,7 +276,7 @@ class MainWindow(QMainWindow):
         start_scan_button.clicked.connect(self.on_start_scan_button_clicked)
 
         # --- Text Edit (Log Output) ---
-        log_output_label = QLabel("Log Output:", self)
+        log_output_label = QLabel("Scan Result:", self)
         self.log_output_text_edit = OutputTextEdit(self, main_window=self)
         self.log_output_text_edit.setReadOnly(True)
 
