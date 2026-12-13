@@ -122,12 +122,25 @@ class ITextScanningService(ABC):
 
     @abstractmethod
     def scan_files(
-        self, root_path: str, message_signal: Signal, progress_signal: Signal
+        self,
+        root_path: str,
+        pattern: str,
+        ignore_case: bool,
+        use_regex: bool,
+        new_file_signal: Signal,
+        line_scanned_signal: Signal,
+        message_signal: Signal,
+        progress_signal: Signal,
     ) -> None:
         """Scans all files under the given root path recursively using the specified mode.
 
         Args:
             root_path (str): The root path under which files are to be scanned.
+            pattern (str): The pattern to search for in the files.
+            ignore_case (bool): Whether to ignore case when searching.
+            use_regex (bool): Whether to use regex for searching.
+            new_file_signal (Signal[str, str]): Indicates a new file scan (file name, path).
+            line_scanned_signal (Signal[int, str]): Indicates a line has been scanned (line number, report).
             message_signal (Signal[str]): The signal to emit messages during scanning.
             progress_signal (Signal[int]): The signal to emit progress updates during scanning.
         Returns:

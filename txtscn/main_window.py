@@ -67,10 +67,20 @@ class WorkerSignals(QObject):
 class Worker(QRunnable):
     """Worker class for executing concurrent tasks."""
 
-    def __init__(self, scanning_service: ITextScanningService, directory_path: str):
+    def __init__(
+        self,
+        scanning_service: ITextScanningService,
+        directory_path: str,
+        pattern: str,
+        ignore_case: bool,
+        use_regex: bool,
+    ):
         super().__init__()
         self.scanning_service = scanning_service
         self.directory_path = directory_path
+        self.pattern = pattern
+        self.ignore_case = ignore_case
+        self.use_regex = use_regex
         self.signals = WorkerSignals()
 
     @Slot()
@@ -84,8 +94,16 @@ class Worker(QRunnable):
             self.signals.message_signal.emit("No directory selected!")
             return
 
+        # Damp scanning settings
+        print(f"{self.pattern=}")
+        print(f"{self.ignore_case=}")
+        print(f"{self.use_regex=}")
+
         self.scanning_service.scan_files(
             self.directory_path,
+            self.pattern,
+            self.ignore_case,
+            self.use_regex,
             self.signals.new_file_signal,
             self.signals.line_scanned_signal,
             self.signals.message_signal,
@@ -369,7 +387,13 @@ class MainWindow(QMainWindow):
         self.progress_bar.setValue(0)
 
         # Prepare a concurrent worker to scan files.
-        worker = Worker(self.scanning_service, directory_path)
+        worker = Worker(
+            self.scanning_service,
+            directory_path,
+            self.search_pattern_line_edit.text(),
+            self.ignore_case_checkbox.isChecked(),
+            self.use_regex_checkbox.isChecked(),
+        )
         worker.signals.new_file_signal.connect(self.on_new_file)
         worker.signals.line_scanned_signal.connect(self.on_line_scanned)
         worker.signals.message_signal.connect(self.on_message)
