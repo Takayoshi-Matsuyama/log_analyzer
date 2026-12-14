@@ -12,6 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import os
+import subprocess
 from pathlib import Path
 
 from PySide6.QtCore import QRunnable, Qt, QThreadPool, QObject, Signal, Slot
@@ -128,10 +130,17 @@ class OutputTextEdit(QTextEdit):
         context_menu = self.createStandardContextMenu(event.pos())
 
         # Add custom actions to the context menu
+
+        # === "Show File Content" ===
         context_menu.addSeparator()
         show_file_content_action = context_menu.addAction(
             "Show File Content", lambda: self.show_file_content(event.pos())
         )
+
+        # === "Open with Another Editor" ===
+        # TODO
+
+        # === "Clear" ===
         context_menu.addSeparator()
         clear_action = context_menu.addAction("Clear", self.clear_content)
 
@@ -139,6 +148,14 @@ class OutputTextEdit(QTextEdit):
         isNotEmpty = not self.document().isEmpty()
         show_file_content_action.setEnabled(isNotEmpty)
         clear_action.setEnabled(isNotEmpty)
+
+        # === "Open File Location" ===
+        open_file_location_action = context_menu.addAction(
+            "Open File Location", lambda: self.open_file_location(event.pos())
+        )
+
+        # Disable if there is no text
+        open_file_location_action.setEnabled(isNotEmpty)
 
         # Show the context menu
         context_menu.exec(event.globalPos())
@@ -212,6 +229,39 @@ class OutputTextEdit(QTextEdit):
                     )
 
                 f_line_idx += 1
+
+    def open_file_location(self, pos):
+        """Opens the file location of the current line in the file explorer."""
+
+        # Get the current line index (0-based)
+        cursor = self.cursorForPosition(pos)
+        e_line_index = cursor.blockNumber()
+
+        file_info = next(
+            (
+                info
+                for info in self.main_window._file_info_list
+                if info.start_e_line_idx <= e_line_index <= info.end_e_line_idx
+            ),
+            None,
+        )
+
+        if file_info is None:
+            self.main_window.file_content_text_edit.append(
+                f"No file info found for line index: {e_line_index}"
+            )
+            return
+
+        folder_path = os.path.dirname(file_info.file_path_name)
+        if os.path.exists(folder_path):
+            if os.name == "nt":  # Windows
+                subprocess.run(["explorer", folder_path])
+            elif os.name == "posix":  # Linux/Unix
+                subprocess.run(["xdg-open", folder_path])
+        else:
+            self.main_window.file_content_text_edit.append(
+                f"Folder does not exist: {folder_path}"
+            )
 
 
 class FileContentTextEdit(QTextEdit):
