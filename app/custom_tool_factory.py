@@ -23,13 +23,25 @@ class CustomToolFactory(IToolFactory):
     """Represents a custom tool factory implementation."""
 
     def create_mode_provider(self) -> IModeProvider:
-        """Creates and returns a custom mode provider."""
+        """Creates and returns a custom mode provider.
+
+        Returns:
+            IModeProvider: The custom mode provider instance.
+        """
         return CustomModeProvider()
 
     def create_file_scanner(self) -> IFileScanner:
-        """Creates and returns a custom file scanner."""
+        """Creates and returns a custom file scanner.
+
+        Returns:
+            IFileScanner: The custom file scanner instance.
+        """
         return CustomFileScanner()
 
     def create_line_scanner(self) -> ILineScanner:
-        """Creates and returns a custom line scanner."""
+        """Creates and returns a custom line scanner.
+
+        Returns:
+            ILineScanner: The custom line scanner instance.
+        """
         return CustomLineScanner()

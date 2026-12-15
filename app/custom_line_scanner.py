@@ -42,11 +42,13 @@ class CustomLineScanner(ILineScanner):
                 return ""
         else:
             if ignore_case:
+                subject_pattern = pattern.upper()
                 subject_line = line.upper()
             else:
+                subject_pattern = pattern
                 subject_line = line
 
-            if pattern in subject_line:
+            if subject_pattern in subject_line:
                 # Remove newline characters from the line and return it.
                 return line.rstrip("\r\n")
             else:
