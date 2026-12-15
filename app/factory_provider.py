@@ -31,7 +31,7 @@ class FactoryProvider:
         """
         ...
         # Load the tool factory setting from the configuration file
-        with open("app/setting.json", "r") as f:
+        with open("txtscn/setting.json", "r") as f:
             settings = json.load(f)
         tool_factory_type = settings.get("ToolFactory", "default")
 
