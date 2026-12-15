@@ -131,6 +131,9 @@ class OutputTextEdit(QTextEdit):
 
         # Add custom actions to the context menu
 
+        # Check if the document is not empty
+        isNotEmpty = not self.document().isEmpty()
+
         # === "Show File Content" ===
         context_menu.addSeparator()
         show_file_content_action = context_menu.addAction(
@@ -138,14 +141,16 @@ class OutputTextEdit(QTextEdit):
         )
 
         # === "Open with Another Editor" ===
-        # TODO
+        open_with_another_editor_action = context_menu.addAction(
+            "Open with Another Editor",
+            lambda: self.open_with_another_editor(event.pos()),
+        )
+        open_with_another_editor_action.setEnabled(isNotEmpty)
 
         # === "Clear" ===
         context_menu.addSeparator()
         clear_action = context_menu.addAction("Clear", self.clear_content)
 
-        # Disable if there is no text
-        isNotEmpty = not self.document().isEmpty()
         show_file_content_action.setEnabled(isNotEmpty)
         clear_action.setEnabled(isNotEmpty)
 
@@ -229,6 +234,38 @@ class OutputTextEdit(QTextEdit):
                     )
 
                 f_line_idx += 1
+
+    def open_with_another_editor(self, pos):
+        """Opens the current line's file with another editor."""
+
+        # Get the current line index (0-based)
+        cursor = self.cursorForPosition(pos)
+        e_line_index = cursor.blockNumber()
+
+        file_info = next(
+            (
+                info
+                for info in self.main_window._file_info_list
+                if info.start_e_line_idx <= e_line_index <= info.end_e_line_idx
+            ),
+            None,
+        )
+
+        if file_info is None:
+            self.main_window.file_content_text_edit.append(
+                f"No file info found for line index: {e_line_index}"
+            )
+            return
+
+        if os.path.exists(file_info.file_path_name):
+            if os.name == "nt":  # Windows
+                subprocess.run(["notepad", file_info.file_path_name])
+            elif os.name == "posix":  # Linux/Unix
+                subprocess.run(["xdg-open", file_info.file_path_name])
+        else:
+            self.main_window.file_content_text_edit.append(
+                f"File does not exist: {file_info.file_path_name}"
+            )
 
     def open_file_location(self, pos):
         """Opens the file location of the current line in the file explorer."""
