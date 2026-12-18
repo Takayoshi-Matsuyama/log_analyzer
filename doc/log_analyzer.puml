@@ -16,6 +16,27 @@
 
 title Log Analyzer
 
+'==================== Application Settings ====================
+
+class txtscn.SettingManager
+{
+    - setting_file_path: string
+    tool_factory: string
+}
+
+entity txtscn.fallback_setting_json
+{
+    tool_factory: string
+}
+
+entity app.setting_json
+{
+    tool_factory: string
+}
+
+txtscn.SettingManager --> app.setting_json
+txtscn.SettingManager --> txtscn.fallback_setting_json
+
 '==================== Mode Providers ====================
 
 interface txtscn.IModeProvider
@@ -125,12 +146,7 @@ class txtscn.MainWindow
 PySide6.QMainWindow <|-- txtscn.MainWindow
 txtscn.ITextScanningService --> txtscn.MainWindow
 
-'==================== Application Settings ====================
 
-entity app.setting_json
-{
-    "tool_factory": "app.CustomToolFactory"
-}
 
 '==================== Factory Provider ====================
 
@@ -139,7 +155,6 @@ class app.FactoryProvider
     +create_tool_factory(): txtscn.IToolFactory
 }
 
-app.FactoryProvider --> app.setting_json
 app.FactoryProvider --> txtscn.DefaultToolFactory
 app.FactoryProvider --> app.CustomToolFactory
 
@@ -150,6 +165,7 @@ class txtscn.FallbackMain
     + start(): void
 }
 
+txtscn.FallbackMain --> txtscn.SettingManager
 txtscn.FallbackMain *-- txtscn.DefaultToolFactory
 txtscn.FallbackMain --> txtscn.TextScanningService
 txtscn.FallbackMain --> txtscn.MainWindow
@@ -164,6 +180,7 @@ class app.Main
     + start(): void
 }
 
+app.Main --> txtscn.SettingManager
 app.Main *-- app.FactoryProvider
 app.Main --> txtscn.IToolFactory
 app.Main --> txtscn.TextScanningService

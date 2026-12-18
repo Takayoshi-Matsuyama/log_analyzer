@@ -14,6 +14,7 @@
 
 import sys
 from pathlib import Path
+
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
 # Add the project root to sys.path to allow imports from the project
@@ -28,18 +29,22 @@ from txtscn.interfaces import (  # noqa: E402, F401, F403
     ITextScanningService,
     IToolFactory,
 )
+from txtscn.setting_manager import SettingManager  # noqa: E402, F401, F403
 from txtscn.text_scanning_service import TextScanningService  # noqa: E402, F401, F403
 from txtscn.main_window import MainWindow  # noqa: E402, F401, F403
 from app.factory_provider import FactoryProvider  # noqa: E402, F401, F403
 
 
-def setup_scanning_service() -> ITextScanningService:
+def setup_scanning_service(setting_manager: SettingManager) -> ITextScanningService:
     """Sets up and returns the text scanning service.
+
+    Args:
+        setting_manager (SettingManager): The setting manager instance.
 
     Returns:
         ITextScanningService: Text scanning service with default scanners.
     """
-    factory_provider: FactoryProvider = FactoryProvider()
+    factory_provider: FactoryProvider = FactoryProvider(setting_manager)
     tool_factory: IToolFactory = factory_provider.create_tool_factory()
     mode_provider: IModeProvider = tool_factory.create_mode_provider()
     file_scanner: IFileScanner = tool_factory.create_file_scanner()
@@ -56,7 +61,12 @@ def setup_scanning_service() -> ITextScanningService:
 def main():
     """Effective main entry point for the application."""
 
-    text_scanning_service: ITextScanningService = setup_scanning_service()
+    setting_file_path = project_root / "app" / "setting.json"
+    setting_manager = SettingManager(setting_file_path)
+
+    text_scanning_service: ITextScanningService = setup_scanning_service(
+        setting_manager
+    )
 
     app = QApplication(sys.argv)
     window = MainWindow(scanning_service=text_scanning_service)

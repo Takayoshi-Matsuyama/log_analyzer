@@ -12,9 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import json
-
 from txtscn.default_tool_factory import DefaultToolFactory
+from txtscn.setting_manager import SettingManager
 from txtscn.interfaces import IToolFactory
 from app.custom_tool_factory import CustomToolFactory
 
@@ -22,18 +21,17 @@ from app.custom_tool_factory import CustomToolFactory
 class FactoryProvider:
     """Provides factory methods for creating instances of various components."""
 
-    @staticmethod
-    def create_tool_factory() -> IToolFactory:
+    def __init__(self, setting_manager: SettingManager):
+        self._setting_manager = setting_manager
+
+    def create_tool_factory(self) -> IToolFactory:
         """Gets the tool factory instance.
 
         Returns:
             IToolFactory: The tool factory instance.
         """
-        ...
-        # Load the tool factory setting from the configuration file
-        with open("txtscn/setting.json", "r") as f:
-            settings = json.load(f)
-        tool_factory_type = settings.get("ToolFactory", "default")
+        # Use the setting manager to get the tool factory type
+        tool_factory_type = self._setting_manager.tool_factory_type
 
         # Create the appropriate tool factory instance based on the setting
         if tool_factory_type == "default":
