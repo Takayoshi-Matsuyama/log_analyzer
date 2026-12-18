@@ -27,6 +27,21 @@ class SettingManager:
         """
         self._setting_file_path = setting_file_path
         self._tool_factory_type = ""
+        self._editor_path = ""
+        self.load_settings()
+
+    def load_settings(self):
+        """Loads the settings from the setting file."""
+
+        try:
+            with open(self._setting_file_path, "r") as f:
+                settings = json.load(f)
+            self._tool_factory_type = settings.get("ToolFactoryType", "")
+            self._editor_path = settings.get("EditorPath", "notepad")
+        except Exception as e:
+            print(f"Unexpected error occurred while reading settings: {e}")
+            self._tool_factory_type = ""
+            self._editor_path = "notepad"
 
     @property
     def tool_factory_type(self) -> str:
@@ -36,12 +51,14 @@ class SettingManager:
             str: The tool factory type.
         """
 
-        try:
-            with open(self._setting_file_path, "r") as f:
-                settings = json.load(f)
-            self._tool_factory_type = settings.get("ToolFactoryType", "")
-        except Exception as e:
-            print(f"Unexpected error occurred while reading settings: {e}")
-            self._tool_factory_type = ""
-
         return self._tool_factory_type
+
+    @property
+    def editor_path(self) -> str:
+        """Gets the editor path from the setting manager.
+
+        Returns:
+            str: The editor path.
+        """
+
+        return self._editor_path

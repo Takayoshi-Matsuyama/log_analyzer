@@ -37,6 +37,7 @@ from PySide6.QtWidgets import (
 
 
 from txtscn.interfaces import ITextScanningService
+from txtscn.setting_manager import SettingManager
 
 
 class TextEditFileInfo:
@@ -257,9 +258,16 @@ class OutputTextEdit(QTextEdit):
             )
             return
 
+        # TODO: Use the editor path from the setting manager if available
+        editor_path = "notepad"  # Default editor
+        if hasattr(self.main_window, "setting_manager"):
+            editor_path = self.main_window.setting_manager.editor_path
+        else:
+            editor_path = "notepad"  # Fallback to default editor if setting manager is not available
+
         if os.path.exists(file_info.file_path_name):
             if os.name == "nt":  # Windows
-                subprocess.run(["notepad", file_info.file_path_name])
+                subprocess.run([editor_path, file_info.file_path_name])
             elif os.name == "posix":  # Linux/Unix
                 subprocess.run(["xdg-open", file_info.file_path_name])
         else:
@@ -319,13 +327,17 @@ class FileContentTextEdit(QTextEdit):
 class MainWindow(QMainWindow):
     """Represents the main window of the application."""
 
-    def __init__(self, scanning_service: ITextScanningService):
+    def __init__(
+        self, setting_manager: SettingManager, scanning_service: ITextScanningService
+    ):
         """Initializes the main window.
 
         Args:
+            setting_manager (SettingManager): The setting manager to be used by the main window.
             scanning_service (ITextScanningService): The scanning service to be used by the main window.
         """
         super().__init__()
+        self.setting_manager = setting_manager
         self.scanning_service = scanning_service
         self.thread_pool = QThreadPool()
 

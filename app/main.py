@@ -69,7 +69,9 @@ def main():
     )
 
     app = QApplication(sys.argv)
-    window = MainWindow(scanning_service=text_scanning_service)
+    window = MainWindow(
+        setting_manager=setting_manager, scanning_service=text_scanning_service
+    )
     window.show()
 
     sys.exit(app.exec())

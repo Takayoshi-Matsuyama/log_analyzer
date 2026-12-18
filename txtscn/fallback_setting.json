@@ -1,3 +1,4 @@
 {
-    "ToolFactoryType": "custom"
+    "ToolFactoryType": "default",
+    "EditorPath": "default"
 }
