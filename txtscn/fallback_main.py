@@ -62,7 +62,9 @@ def fallback_main():
 
     app = QApplication(sys.argv)
     window = MainWindow(
-        setting_manager=setting_manager, scanning_service=text_scanning_service
+        subtitle="Fallback Main",
+        setting_manager=setting_manager,
+        scanning_service=text_scanning_service,
     )
     window.show()
 

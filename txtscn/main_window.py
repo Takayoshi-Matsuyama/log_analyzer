@@ -258,7 +258,6 @@ class OutputTextEdit(QTextEdit):
             )
             return
 
-        # TODO: Use the editor path from the setting manager if available
         editor_path = "notepad"  # Default editor
         if hasattr(self.main_window, "setting_manager"):
             editor_path = self.main_window.setting_manager.editor_path
@@ -328,11 +327,15 @@ class MainWindow(QMainWindow):
     """Represents the main window of the application."""
 
     def __init__(
-        self, setting_manager: SettingManager, scanning_service: ITextScanningService
+        self,
+        subtitle: str,
+        setting_manager: SettingManager,
+        scanning_service: ITextScanningService,
     ):
         """Initializes the main window.
 
         Args:
+            subtitle (str): The subtitle to be displayed in the window title.
             setting_manager (SettingManager): The setting manager to be used by the main window.
             scanning_service (ITextScanningService): The scanning service to be used by the main window.
         """
@@ -344,7 +347,8 @@ class MainWindow(QMainWindow):
         # Mapping Info: Source files and range of output line numbers
         self._file_info_list: list[TextEditFileInfo] = []
 
-        self.setWindowTitle("Text Scanner")
+        window_title = f"Text Scanner ({subtitle})"
+        self.setWindowTitle(window_title)
         self.resize(800, 600)
 
         # --- Status Bar ---
