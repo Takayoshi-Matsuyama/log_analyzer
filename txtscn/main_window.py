@@ -17,6 +17,7 @@ import subprocess
 from pathlib import Path
 
 from PySide6.QtCore import QRunnable, Qt, QThreadPool, QObject, Signal, Slot
+from PySide6.QtGui import QTextCharFormat, QColor, QTextCursor
 from PySide6.QtWidgets import (
     QCheckBox,
     QFileDialog,
@@ -536,8 +537,18 @@ class MainWindow(QMainWindow):
         """
 
         # Append the report message highlighting the matched keywords.
+        fmt = QTextCharFormat()
+        fmt.setForeground(QColor("blue"))
+        fmt.setBackground(QColor("#e6f2ff"))
+
+        # Convert the zero-based source line index to a one-based line number for display.
         src_line_num = src_line_idx + 1
+
+        # Append the report message to the text edit.
+        # TODO: Highlight the matched strings in the report message.
         self.log_output_text_edit.append(f"{src_line_num}: {report_message}")
+
+        # Update the cursor index after appending the report message.
         cursor_index = self.log_output_text_edit.textCursor().blockNumber()
 
         # Update the file information with the scanned line number.
