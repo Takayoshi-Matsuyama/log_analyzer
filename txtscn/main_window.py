@@ -383,7 +383,7 @@ class MainWindow(QMainWindow):
         self.log_output_text_edit.setReadOnly(True)
 
         # --- Text Edit (File Content) ---
-        file_content_label = QLabel("File Content:", self)
+        file_content_label = QLabel("Quick File Viewer:", self)
         self.file_content_text_edit = FileContentTextEdit(self)
         self.file_content_text_edit.setReadOnly(True)
 
