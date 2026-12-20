@@ -562,24 +562,28 @@ class MainWindow(QMainWindow):
                 if not matched:
                     continue
 
-            search_cursor = QTextCursor(doc)
-            search_cursor.setPosition(search_start_pos)
+                search_cursor = QTextCursor(doc)
+                search_cursor.setPosition(search_start_pos)
 
-            while True:
-                # QTextDocument.find() will search for the matched string
-                # starting from the search cursor.
-                # And resulting cursor selects the whole found text,
-                # which allows us to apply formatting to it.
-                found_cursor = doc.find(
-                    matched,
-                    search_cursor,
-                    QTextDocument.FindFlag.FindCaseSensitively,
-                )
-                if found_cursor.isNull() or found_cursor.blockNumber() != cursor_index:
-                    break
-                # Apply the formatting to the found text.
-                found_cursor.mergeCharFormat(self._text_highlight_fmt)
-                search_cursor = found_cursor
+                while True:
+                    # QTextDocument.find() will search for the matched string
+                    # starting from the search cursor.
+                    # And resulting cursor selects the whole found text,
+                    # which allows us to apply formatting to it.
+                    found_cursor = doc.find(
+                        matched,
+                        search_cursor,
+                        QTextDocument.FindFlag.FindCaseSensitively,
+                    )
+                    if (
+                        found_cursor.isNull()
+                        or found_cursor.blockNumber() != cursor_index
+                    ):
+                        break
+
+                    # Apply the formatting to the found text.
+                    found_cursor.mergeCharFormat(self._text_highlight_fmt)
+                    search_cursor = found_cursor
 
         # Update the cursor index after appending the report message.
         cursor_index = self.log_output_text_edit.textCursor().blockNumber()
