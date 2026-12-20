@@ -568,8 +568,9 @@ class MainWindow(QMainWindow):
                 while True:
                     # QTextDocument.find() will search for the matched string
                     # starting from the search cursor.
-                    # And resulting cursor selects the whole found text,
+                    # And returns a cursor with the match selected,
                     # which allows us to apply formatting to it.
+                    # https://doc.qt.io/qtforpython-6/PySide6/QtGui/QTextDocument.html
                     found_cursor = doc.find(
                         matched,
                         search_cursor,
