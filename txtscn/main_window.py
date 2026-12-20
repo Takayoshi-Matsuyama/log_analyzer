@@ -460,6 +460,11 @@ class MainWindow(QMainWindow):
 
         self.setCentralWidget(vbox_widget)
 
+        # Initialize the text highlight format for search results.
+        self._text_highlight_fmt = QTextCharFormat()
+        self._text_highlight_fmt.setForeground(QColor("red"))
+        self._text_highlight_fmt.setBackground(QColor("#f9e12b"))
+
     def clear_file_info(self):
         """Clears the stored file information."""
         self._file_info_list.clear()
@@ -528,7 +533,7 @@ class MainWindow(QMainWindow):
     def on_line_scanned(
         self, src_line_idx: int, report_message: str, matched_strings: list
     ):
-        """Handles the line scanned signal.
+        """Handles the line scanned signal. Shows the report message highlighting the matched keywords.
 
         Args:
             src_line_idx (int): The zero-based index of the scanned line.
@@ -536,19 +541,12 @@ class MainWindow(QMainWindow):
             matched_strings (list): The list of matched strings for the scanned line.
         """
 
-        # Append the report message highlighting the matched keywords.
-        fmt = QTextCharFormat()
-        fmt.setForeground(QColor("blue"))
-        fmt.setBackground(QColor("#e6f2ff"))
-
         # Convert the zero-based source line index to a one-based line number for display.
         src_line_num = src_line_idx + 1
         prefix = f"{src_line_num}: "
 
         # Append the report message to the text edit.
         self.log_output_text_edit.append(f"{prefix}{report_message}")
-
-        # TODO: Highlight the matched strings in the report message.
 
         # Get the block that was just appended.
         doc = self.log_output_text_edit.document()
@@ -580,7 +578,7 @@ class MainWindow(QMainWindow):
                 if found_cursor.isNull() or found_cursor.blockNumber() != cursor_index:
                     break
                 # Apply the formatting to the found text.
-                found_cursor.mergeCharFormat(fmt)
+                found_cursor.mergeCharFormat(self._text_highlight_fmt)
                 search_cursor = found_cursor
 
         # Update the cursor index after appending the report message.
