@@ -17,7 +17,7 @@ import subprocess
 from pathlib import Path
 
 from PySide6.QtCore import QRunnable, Qt, QThreadPool, QObject, Signal, Slot
-from PySide6.QtGui import QTextCharFormat, QColor, QTextCursor
+from PySide6.QtGui import QTextCharFormat, QColor, QTextCursor, QTextDocument
 from PySide6.QtWidgets import (
     QCheckBox,
     QFileDialog,
@@ -543,10 +543,45 @@ class MainWindow(QMainWindow):
 
         # Convert the zero-based source line index to a one-based line number for display.
         src_line_num = src_line_idx + 1
+        prefix = f"{src_line_num}: "
 
         # Append the report message to the text edit.
+        self.log_output_text_edit.append(f"{prefix}{report_message}")
+
         # TODO: Highlight the matched strings in the report message.
-        self.log_output_text_edit.append(f"{src_line_num}: {report_message}")
+
+        # Get the block that was just appended.
+        doc = self.log_output_text_edit.document()
+        target_block = doc.lastBlock()
+        cursor_index = target_block.blockNumber()
+
+        # Highlight the matched strings within the appended block.
+        if matched_strings:
+            # Skip the line number prefix so numbers like "1" don't highlight the line number itself.
+            search_start_pos = target_block.position() + len(prefix)
+
+            for matched in set(matched_strings):
+                if not matched:
+                    continue
+
+            search_cursor = QTextCursor(doc)
+            search_cursor.setPosition(search_start_pos)
+
+            while True:
+                # QTextDocument.find() will search for the matched string
+                # starting from the search cursor.
+                # And resulting cursor selects the whole found text,
+                # which allows us to apply formatting to it.
+                found_cursor = doc.find(
+                    matched,
+                    search_cursor,
+                    QTextDocument.FindFlag.FindCaseSensitively,
+                )
+                if found_cursor.isNull() or found_cursor.blockNumber() != cursor_index:
+                    break
+                # Apply the formatting to the found text.
+                found_cursor.mergeCharFormat(fmt)
+                search_cursor = found_cursor
 
         # Update the cursor index after appending the report message.
         cursor_index = self.log_output_text_edit.textCursor().blockNumber()
