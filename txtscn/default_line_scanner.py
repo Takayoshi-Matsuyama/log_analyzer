@@ -21,36 +21,24 @@ class DefaultLineScanner(ILineScanner):
     """Represents the default line scanner implementation."""
 
     def scan_line(
-        self, line: str, pattern: str, mode: str, ignore_case: bool, use_regex: bool
-    ) -> str:
-        """Scans a single line of text.
+        self, line: str, pattern: str, mode: str, ignore_case: bool
+    ) -> tuple[str, list]:
+        """Scans a single line of text (regular expression is used by default).
 
         Args:
             line (str): The line of text to be scanned.
             pattern (str): The pattern to search for in the line.
             mode (str): The analysis mode. (reserved)
             ignore_case (bool): Whether to ignore case when scanning.
-            use_regex (bool): Whether to use regular expressions for scanning.
         Returns:
             str: The report text.
+            list: The list of matched keywords.
         """
-        # Implement the default line scanning logic here
-        if use_regex:
-            flags = re.IGNORECASE if ignore_case else 0
-            if re.search(pattern, line, flags):
-                return line.rstrip("\r\n")
-            else:
-                return ""
-        else:
-            if ignore_case:
-                subject_pattern = pattern.upper()
-                subject_line = line.upper()
-            else:
-                subject_pattern = pattern
-                subject_line = line
+        flags = re.IGNORECASE if ignore_case else 0
 
-            if subject_pattern in subject_line:
-                # Remove newline characters from the line and return it.
-                return line.rstrip("\r\n")
-            else:
-                return ""
+        matched_strings = re.findall(pattern, line, flags)
+
+        if matched_strings:
+            return line.rstrip("\r\n"), matched_strings
+        else:
+            return "", []

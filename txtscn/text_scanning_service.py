@@ -65,7 +65,6 @@ class TextScanningService(ITextScanningService):
         root_path: str,
         pattern: str,
         ignore_case: bool,
-        use_regex: bool,
         new_file_signal: Signal,
         line_scanned_signal: Signal,
         message_signal: Signal,
@@ -77,7 +76,6 @@ class TextScanningService(ITextScanningService):
             root_path (str): The root path under which files are to be scanned.
             pattern (str): The pattern to search for in the files.
             ignore_case (bool): Whether to ignore case when searching.
-            use_regex (bool): Whether to use regex for searching.
             new_file_signal (Signal[str, str]): Indicates a new file scan (file name, path).
             line_scanned_signal (Signal[int, str]): Indicates a line has been scanned (line number, report).
             message_signal (Signal[str]): The signal to emit messages during scanning.
@@ -137,16 +135,17 @@ class TextScanningService(ITextScanningService):
                     # Notify UI with the file and path
                     new_file_signal.emit(filename, dir_path)
                     for line_index, line in enumerate(f):  # Zero based line index
-                        report = line_scanner.scan_line(
+                        report, matched_patterns = line_scanner.scan_line(
                             line,
                             pattern=pattern,
                             mode=mode,
                             ignore_case=ignore_case,
-                            use_regex=use_regex,
                         )
                         # Send report to UI.
                         if report:
-                            line_scanned_signal.emit(line_index, report)
+                            line_scanned_signal.emit(
+                                line_index, report, matched_patterns
+                            )
 
                 # Report progress
                 scanned_file_num += 1

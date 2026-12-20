@@ -48,18 +48,18 @@ class ILineScanner(ABC):
 
     @abstractmethod
     def scan_line(
-        self, line: str, pattern: str, mode: str, ignore_case: bool, use_regex: bool
-    ) -> str:
-        """Scans a single line of text.
+        self, line: str, pattern: str, mode: str, ignore_case: bool
+    ) -> tuple[str, list]:
+        """Scans a single line of text (regular expression is used by default).
 
         Args:
             line (str): The line of text to be scanned.
             pattern (str): The pattern to search for in the line.
             mode (str): The analysis mode. (reserved)
             ignore_case (bool): Whether to ignore case when scanning.
-            use_regex (bool): Whether to use regular expressions for scanning.
         Returns:
             str: The report text.
+            list: The list of matched keywords.
         """
         ...  # Should be implemented by concrete subclasses.
 
@@ -126,7 +126,6 @@ class ITextScanningService(ABC):
         root_path: str,
         pattern: str,
         ignore_case: bool,
-        use_regex: bool,
         new_file_signal: Signal,
         line_scanned_signal: Signal,
         message_signal: Signal,
@@ -138,7 +137,6 @@ class ITextScanningService(ABC):
             root_path (str): The root path under which files are to be scanned.
             pattern (str): The pattern to search for in the files.
             ignore_case (bool): Whether to ignore case when searching.
-            use_regex (bool): Whether to use regex for searching.
             new_file_signal (Signal[str, str]): Indicates a new file scan (file name, path).
             line_scanned_signal (Signal[int, str]): Indicates a line has been scanned (line number, report).
             message_signal (Signal[str]): The signal to emit messages during scanning.

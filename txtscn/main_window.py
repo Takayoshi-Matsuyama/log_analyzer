@@ -56,8 +56,9 @@ class WorkerSignals(QObject):
 
     # Signal to indicate that scanning a new file has started (file name, path)
     new_file_signal = Signal(str, str)
-    # Signal to indicate a line has been scanned (zero-based line index, report message)
-    line_scanned_signal = Signal(int, str)
+    # Signal to indicate a line has been scanned
+    # (zero-based line index, report message, matched strings)
+    line_scanned_signal = Signal(int, str, list)
 
     # Signal to indicate a message from the worker
     message_signal = Signal(str)
@@ -76,14 +77,12 @@ class Worker(QRunnable):
         directory_path: str,
         pattern: str,
         ignore_case: bool,
-        use_regex: bool,
     ):
         super().__init__()
         self.scanning_service = scanning_service
         self.directory_path = directory_path
         self.pattern = pattern
         self.ignore_case = ignore_case
-        self.use_regex = use_regex
         self.signals = WorkerSignals()
 
     @Slot()
@@ -100,13 +99,11 @@ class Worker(QRunnable):
         # Damp scanning settings
         print(f"{self.pattern=}")
         print(f"{self.ignore_case=}")
-        print(f"{self.use_regex=}")
 
         self.scanning_service.scan_files(
             self.directory_path,
             self.pattern,
             self.ignore_case,
-            self.use_regex,
             self.signals.new_file_signal,
             self.signals.line_scanned_signal,
             self.signals.message_signal,
@@ -357,6 +354,7 @@ class MainWindow(QMainWindow):
         self.setStatusBar(status_bar)
 
         # --- Line Edit (Directory Path) ---
+        directory_path_label = QLabel("Root Folder:", self)
         self.directory_path_line_edit = QLineEdit(self)
         self.directory_path_line_edit.setPlaceholderText(
             "Select a root directory to scan"
@@ -364,15 +362,15 @@ class MainWindow(QMainWindow):
         self.directory_path_line_edit.setReadOnly(True)
 
         # --- Button (Select Directory) ---
-        select_directory_button = QPushButton("Select Directory")
+        select_directory_button = QPushButton("Select")
         select_directory_button.clicked.connect(self.on_select_directory_button_clicked)
 
         # --- Searching Settings ---
+        searching_pattern_label = QLabel("Regex:", self)
         self.search_pattern_line_edit = QLineEdit(self)
         self.search_pattern_line_edit.setPlaceholderText("Enter search pattern")
 
         self.ignore_case_checkbox = QCheckBox("Ignore Case", self)
-        self.use_regex_checkbox = QCheckBox("Use Regex", self)
 
         # --- Button (Start Scan) ---
         start_scan_button = QPushButton("Start Scan")
@@ -408,15 +406,16 @@ class MainWindow(QMainWindow):
         path_hbox_layout = QHBoxLayout()
         path_hbox_widget = QWidget()
         path_hbox_widget.setLayout(path_hbox_layout)
+        path_hbox_layout.addWidget(directory_path_label)
         path_hbox_layout.addWidget(self.directory_path_line_edit)
         path_hbox_layout.addWidget(select_directory_button)
 
         search_hbox_layout = QHBoxLayout()
         search_hbox_widget = QWidget()
         search_hbox_widget.setLayout(search_hbox_layout)
+        search_hbox_layout.addWidget(searching_pattern_label)
         search_hbox_layout.addWidget(self.search_pattern_line_edit)
         search_hbox_layout.addWidget(self.ignore_case_checkbox)
-        search_hbox_layout.addWidget(self.use_regex_checkbox)
 
         output_vbox_layout = QVBoxLayout()
         output_vbox_widget = QWidget()
@@ -495,7 +494,6 @@ class MainWindow(QMainWindow):
             directory_path,
             self.search_pattern_line_edit.text(),
             self.ignore_case_checkbox.isChecked(),
-            self.use_regex_checkbox.isChecked(),
         )
         worker.signals.new_file_signal.connect(self.on_new_file)
         worker.signals.line_scanned_signal.connect(self.on_line_scanned)
@@ -526,14 +524,18 @@ class MainWindow(QMainWindow):
         )
         print(f"{cursor_index=} : {file_path_name}")
 
-    def on_line_scanned(self, src_line_idx: int, report_message: str):
+    def on_line_scanned(
+        self, src_line_idx: int, report_message: str, matched_strings: list
+    ):
         """Handles the line scanned signal.
 
         Args:
             src_line_idx (int): The zero-based index of the scanned line.
             report_message (str): The report message for the scanned line.
+            matched_strings (list): The list of matched strings for the scanned line.
         """
 
+        # Append the report message highlighting the matched keywords.
         src_line_num = src_line_idx + 1
         self.log_output_text_edit.append(f"{src_line_num}: {report_message}")
         cursor_index = self.log_output_text_edit.textCursor().blockNumber()
