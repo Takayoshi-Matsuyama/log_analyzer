@@ -39,6 +39,7 @@ from PySide6.QtWidgets import (
 
 from txtscn.interfaces import ITextScanningService
 from txtscn.setting_manager import SettingManager
+from txtscn.sub_window import SubWindow
 
 
 class TextEditFileInfo:
@@ -373,6 +374,9 @@ class MainWindow(QMainWindow):
 
         self.ignore_case_checkbox = QCheckBox("Ignore Case", self)
 
+        self.show_tips_button = QPushButton("Show Tips", self)
+        self.show_tips_button.clicked.connect(self.on_show_tips_button_clicked)
+
         # --- Button (Start Scan) ---
         start_scan_button = QPushButton("Start Scan")
         start_scan_button.clicked.connect(self.on_start_scan_button_clicked)
@@ -417,6 +421,7 @@ class MainWindow(QMainWindow):
         search_hbox_layout.addWidget(searching_pattern_label)
         search_hbox_layout.addWidget(self.search_pattern_line_edit)
         search_hbox_layout.addWidget(self.ignore_case_checkbox)
+        search_hbox_layout.addWidget(self.show_tips_button)
 
         output_vbox_layout = QVBoxLayout()
         output_vbox_widget = QWidget()
@@ -478,6 +483,12 @@ class MainWindow(QMainWindow):
         print(f"Selected folder: {directory_name}")
         if directory_name:
             self.directory_path_line_edit.setText(directory_name)
+
+    def on_show_tips_button_clicked(self):
+        """Handles the show tips button click event."""
+        print("Show Tips button clicked!")
+        sub_window = SubWindow(self)
+        sub_window.show()
 
     def on_start_scan_button_clicked(self):
         """Handles the start scan button click event."""
