@@ -56,3 +56,19 @@ class SubWindow(QMainWindow):
         central_widget = QWidget(self)
         central_widget.setLayout(layout)
         self.setCentralWidget(central_widget)
+
+
+def submain():
+    """Runs the sub window as a standalone application."""
+    from PySide6.QtWidgets import QApplication
+    import sys
+
+    app = QApplication(sys.argv)
+    window = SubWindow()
+    window.show()
+    sys.exit(app.exec())
+
+
+# Entry point for main application
+if __name__ == "__main__":
+    submain()

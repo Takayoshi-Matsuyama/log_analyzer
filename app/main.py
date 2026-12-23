@@ -61,7 +61,17 @@ def setup_scanning_service(setting_manager: SettingManager) -> ITextScanningServ
 def main():
     """Effective main entry point for the application."""
 
+    # Setting file path for the development environment
     setting_file_path = project_root / "app" / "setting.json"
+
+    # Setting file path for the PyInstaller environment
+    alternative_setting_file_path = project_root / "_internal" / "app" / "setting.json"
+
+    if not setting_file_path.exists():
+        setting_file_path = alternative_setting_file_path
+        if not setting_file_path.exists():
+            raise FileNotFoundError(f"Setting file not found: {setting_file_path}")
+
     setting_manager = SettingManager(setting_file_path)
 
     text_scanning_service: ITextScanningService = setup_scanning_service(
