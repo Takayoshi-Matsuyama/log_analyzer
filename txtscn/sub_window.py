@@ -69,6 +69,6 @@ def submain():
     sys.exit(app.exec())
 
 
-# Entry point for main application
+# Entry point for testing the sub window
 if __name__ == "__main__":
     submain()
