@@ -22,6 +22,16 @@ project_root = Path(__file__).resolve().parent.parent
 if str(project_root) not in sys.path:
     sys.path.append(str(project_root))
 
+# __file__
+# Refers to the current file path of this script.
+# VSCode development environment:   \log_analyzer\app\main.py
+# PyInstaller packaged environment: \main\_internal\main.py
+
+# project_root
+# Refers to the root directory of the project.
+# VSCode development environment:   \log_analyzer
+# PyInstaller packaged environment: \main
+
 from txtscn.interfaces import (  # noqa: E402, F401, F403
     IFileScanner,
     ILineScanner,
@@ -62,9 +72,6 @@ def setup_scanning_service(setting_manager: SettingManager) -> ITextScanningServ
 def main():
     """Effective main entry point for the application."""
 
-    # Get the current file path for reference
-    current_file_path = Path(__file__)
-
     # Setting file path for the development environment
     setting_file_path = project_root / "app" / "setting.json"
 
@@ -83,11 +90,6 @@ def main():
     )
 
     app = QApplication(sys.argv)
-
-    debug_window = DebugWindow(
-        f"current_file_path: {current_file_path}\nproject_root: {project_root}\nsetting_file_path: {setting_file_path}\nalternative_setting_file_path: {alternative_setting_file_path}"
-    )
-    debug_window.show()
 
     window = MainWindow(
         subtitle="Main",
