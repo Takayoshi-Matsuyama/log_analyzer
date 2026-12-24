@@ -32,6 +32,7 @@ from txtscn.interfaces import (  # noqa: E402, F401, F403
 from txtscn.setting_manager import SettingManager  # noqa: E402, F401, F403
 from txtscn.text_scanning_service import TextScanningService  # noqa: E402, F401, F403
 from txtscn.main_window import MainWindow  # noqa: E402, F401, F403
+from txtscn.debug_window import DebugWindow  # noqa: E402, F401, F403
 from app.factory_provider import FactoryProvider  # noqa: E402, F401, F403
 
 
@@ -61,6 +62,9 @@ def setup_scanning_service(setting_manager: SettingManager) -> ITextScanningServ
 def main():
     """Effective main entry point for the application."""
 
+    # Get the current file path for reference
+    current_file_path = Path(__file__)
+
     # Setting file path for the development environment
     setting_file_path = project_root / "app" / "setting.json"
 
@@ -79,6 +83,12 @@ def main():
     )
 
     app = QApplication(sys.argv)
+
+    debug_window = DebugWindow(
+        f"current_file_path: {current_file_path}\nproject_root: {project_root}\nsetting_file_path: {setting_file_path}\nalternative_setting_file_path: {alternative_setting_file_path}"
+    )
+    debug_window.show()
+
     window = MainWindow(
         subtitle="Main",
         setting_manager=setting_manager,
