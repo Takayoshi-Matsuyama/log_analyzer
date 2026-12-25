@@ -43,6 +43,7 @@ from txtscn.setting_manager import SettingManager  # noqa: E402, F401, F403
 from txtscn.text_scanning_service import TextScanningService  # noqa: E402, F401, F403
 from txtscn.main_window import MainWindow  # noqa: E402, F401, F403
 from txtscn.debug_window import DebugWindow  # noqa: E402, F401, F403
+from txtscn.logging_service import LoggingService  # noqa: E402, F401, F403
 from app.factory_provider import FactoryProvider  # noqa: E402, F401, F403
 
 
@@ -106,5 +107,5 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as e:
-        print(f"An error occurred: {e}")
+        LoggingService.one_shot_dump_with_exception("An error occurred", e)
         sys.exit(1)
