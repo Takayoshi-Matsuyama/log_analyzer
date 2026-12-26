@@ -12,7 +12,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and  
 limitations under the License.  
 
-This is a text tool used for log file analysis.  
+This is a text tool used for text file scanning such as log file analysis.  
 
 I'm planning to develop functions like:
 - Reading multiple text files
