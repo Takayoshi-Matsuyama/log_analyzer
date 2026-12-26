@@ -32,6 +32,7 @@ from txtscn.text_scanning_service import TextScanningService  # noqa: E402
 from txtscn.setting_manager import SettingManager  # noqa: E402
 from txtscn.main_window import MainWindow  # noqa: E402
 from txtscn.default_tool_factory import DefaultToolFactory  # noqa: E402
+from txtscn.logging_service import LoggingService  # noqa: E402
 
 
 def setup_scanning_service() -> ITextScanningService:
@@ -56,7 +57,7 @@ def setup_scanning_service() -> ITextScanningService:
 def fallback_main():
     """fallback main is used when the primary main is not available."""
 
-    setting_file_path = project_root / "app" / "fallback_setting.json"
+    setting_file_path = project_root / "txtscn" / "fallback_setting.json"
     setting_manager = SettingManager(setting_file_path)
     text_scanning_service: ITextScanningService = setup_scanning_service()
 
@@ -73,4 +74,8 @@ def fallback_main():
 
 # Entry point for the fallback main function
 if __name__ == "__main__":
-    fallback_main()
+    try:
+        fallback_main()
+    except Exception as e:
+        LoggingService.one_shot_dump_with_exception("An error occurred", e)
+        sys.exit(1)
